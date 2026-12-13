@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#14171f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="УАЗ Хантер" />
+  <meta name="description" content="Убеги от грязулек на УАЗ Хантере. Максим, Рома, бомжи, шоты и шашлыки." />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png" />
+  <title>УАЗ Хантер: Побег от Грязулек</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #0d1017;
+      color: #f4f6fa;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    #app {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: #14171f;
+    }
+
+    #topBar {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      background: rgba(12, 15, 22, 0.97);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      z-index: 25;
+      position: relative;
+      pointer-events: auto;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .pill.gold {
+      background: rgba(250, 204, 21, 0.18);
+      border-color: rgba(250, 204, 21, 0.5);
+      color: #fde047;
+    }
+
+    .pill.danger {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: rgba(248, 113, 113, 0.65);
+      color: #fca5a5;
+      animation: pulseDanger 0.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseDanger {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    .top-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      background: #2b3345;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      min-height: 36px;
+      min-width: 64px;
+      pointer-events: auto;
+      z-index: 26;
+      position: relative;
+    }
+
+    .top-btn:active { transform: scale(0.96); }
+
+    .top-btn.shop {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      border-color: rgba(253, 224, 71, 0.45);
+    }
+
+    .top-btn.reset {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    }
+
+    #progressStrip {
+      flex: 0 0 auto;
+      padding: 5px 10px 7px;
+      background: rgba(12, 15, 22, 0.96);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    .progress-track {
+      position: relative;
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f97316, #facc15, #22c55e);
+      transition: width 0.08s linear;
+    }
+
+    .progress-mark-400 {
+      position: absolute;
+      left: 25%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.7);
+      box-shadow: 0 0 6px rgba(250, 204, 21, 0.6);
+    }
+
+    #gameArea {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 160px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #statusOverlay {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 6;
+      width: 94%;
+      max-width: 440px;
+    }
+
+    .alert-box {
+      padding: 7px 13px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    .alert-danger {
+      background: rgba(185, 28, 28, 0.92);
+      border: 1px solid rgba(254, 202, 202, 0.55);
+      color: #fff;
+    }
+
+    .alert-shot {
+      background: rgba(194, 65, 12, 0.93);
+      border: 1px solid rgba(253, 224, 71, 0.65);
+      color: #fef08a;
+    }
+
+    .alert-slow {
+      background: rgba(30, 64, 175, 0.92);
+      border: 1px solid rgba(147, 197, 253, 0.55);
+      color: #dbeafe;
+    }
+
+    .alert-pickup {
+      background: rgba(21, 128, 61, 0.94);
+      border: 1px solid rgba(134, 239, 172, 0.65);
+      color: #dcfce7;
+    }
+
+    .alert-boost {
+      background: rgba(109, 40, 217, 0.92);
+      border: 1px solid rgba(196, 181, 253, 0.6);
+      color: #ede9fe;
+    }
+
+    #controlsBar {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr;
+      gap: 8px;
+      padding: 9px 10px 12px;
+      background: rgba(12, 15, 22, 0.98);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      z-index: 20;
+      position: relative;
+      pointer-events: auto;
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+
+    .pedal-btn {
+      height: 68px;
+      border: none;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.5);
+      transition: transform 0.06s ease, filter 0.1s ease;
+    }
+
+    .pedal-btn small {
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+
+    .pedal-btn.active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
+      filter: brightness(1.15);
+    }
+
+    #brakeBtn {
+      background: linear-gradient(180deg, #dc2626, #991b1b);
+      border: 1px solid rgba(254, 202, 202, 0.35);
+    }
+
+    #nastyBtn {
+      background: linear-gradient(180deg, #f59e0b, #b45309);
+      border: 1px solid rgba(254, 240, 138, 0.45);
+    }
+
+    #nastyBtn:disabled {
+      background: linear-gradient(180deg, #3f3f46, #27272a);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: #a1a1aa;
+      box-shadow: none;
+      transform: translateY(2px);
+      cursor: not-allowed;
+    }
+
+    #gasBtn {
+      background: linear-gradient(180deg, #16a34a, #166534);
+      border: 1px solid rgba(187, 247, 208, 0.4);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 8, 12, 0.88);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 30;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: #1a1f2c;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 900;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .modal-sub {
+      font-size: 13px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .rules-list {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+
+    .rules-list li {
+      margin-left: 16px;
+      margin-bottom: 6px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      box-shadow: 0 4px 0 rgba(20, 83, 45, 0.85);
+    }
+
+    .primary-btn:active { transform: translateY(2px); }
+
+    .shop-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .close-x {
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .shop-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .shop-info h4 {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .shop-info p {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      line-height: 1.3;
+    }
+
+    .buy-btn {
+      flex: 0 0 auto;
+      border: none;
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #111827;
+      background: #facc15;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .buy-btn:disabled {
+      background: #334155;
+      color: #94a3b8;
+      cursor: default;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-around;
+      gap: 8px;
+      margin: 12px 0 16px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+
+    .stats-row span {
+      background: rgba(255,255,255,0.06);
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="topBar">
+      <div class="hud-group">
+        <div class="pill" id="uazSpeedPill">УАЗ: 0 км/ч</div>
+        <div class="pill" id="distPill">Дист: 150 м</div>
+        <div class="pill gold" id="coinsPill">40</div>
+      </div>
+      <div class="hud-group">
+        <button class="top-btn" id="pauseBtn" type="button" title="Пауза">⏸</button>
+        <button class="top-btn" id="timeBtn" type="button">Закат</button>
+        <button class="top-btn shop" id="shopBtn" type="button">Магаз</button>
+        <button class="top-btn reset" id="resetBtn" type="button">Заново</button>
+      </div>
+    </div>
+
+    <div id="progressStrip">
+      <div class="progress-labels">
+        <span>Клуб (0м)</span>
+        <span>Шот (600м)</span>
+        <span>Шашлыки (2400м)</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+        <div class="progress-mark-400"></div>
+      </div>
+    </div>
+
+    <div id="gameArea">
+      <canvas id="gameCanvas"></canvas>
+      <div id="statusOverlay"></div>
+    </div>
+
+    <div id="controlsBar">
+      <button class="pedal-btn" id="brakeBtn" type="button">
+        ТОРМОЗ
+        <small>Жми и держи</small>
+      </button>
+      <button class="pedal-btn" id="nastyBtn" type="button">
+        НАПАКОСТИТЬ
+        <small id="nastySub">Рома кинет пиво (5с)</small>
+      </button>
+      <button class="pedal-btn" id="gasBtn" type="button">
+        ГАЗ
+        <small>Жми и держи</small>
+      </button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop open" id="startModal">
+    <div class="modal-card">
+      <div class="modal-title">УАЗ Хантер: Побег от Грязулек</div>
+      <div class="modal-sub">Максим за рулём, Рома штурман с бутылками, а сзади уже бегут грязульки!</div>
+      <ul class="rules-list">
+        <li><b>Победа (2400 м):</b> уедьте на УАЗе в закат на шашлыки!</li>
+        <li><b>Поражение:</b> если дистанция ≤ 30 м держится 7 сек — вас поймают и поведут в клуб.</li>
+        <li><b>Шот на 600 м+:</b> грязульки пьют шот (КД 25 сек). С уровнем становятся жёстче.</li>
+        <li><b>Бомжи:</b> подбор до 100 км/ч — на крышу, кидают водку. Выше 100 — сбитие.</li>
+        <li><b>Боссы:</b> ультра-нефорские худые в клешах — появляются на высокой дистанции.</li>
+        <li><b>Уровни:</b> после победы уровень растёт, грязульки злее.</li>
+      </ul>
+      <button class="primary-btn" id="startGameBtn" type="button">ЗАПУСТИТЬ ИГРУ</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="endModal">
+    <div class="modal-card">
+      <div class="modal-title" id="endTitle">Финал</div>
+      <div class="modal-sub" id="endDesc">Описание концовки</div>
+      <div class="stats-row" id="endStats"></div>
+      <button class="primary-btn" id="playAgainBtn" type="button">ИГРАТЬ СНОВА</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="shopModal">
+    <div class="modal-card">
+      <div class="shop-header">
+        <div class="modal-title" style="margin:0; text-align:left;">Магаз у трассы</div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="pill gold" id="shopCoinsPill">0</span>
+          <button class="close-x" id="closeShopBtn" type="button">✕</button>
+        </div>
+      </div>
+      <div id="shopList"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const gameArea = document.getElementById("gameArea");
+
+      const uazSpeedPill = document.getElementById("uazSpeedPill");
+      const distPill = document.getElementById("distPill");
+      const coinsPill = document.getElementById("coinsPill");
+      const shopCoinsPill = document.getElementById("shopCoinsPill");
+      const progressFill = document.getElementById("progressFill");
+      const statusOverlay = document.getElementById("statusOverlay");
+
+      const pauseBtn = document.getElementById("pauseBtn");
+      const timeBtn = document.getElementById("timeBtn");
+      const shopBtn = document.getElementById("shopBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const brakeBtn = document.getElementById("brakeBtn");
+      const nastyBtn = document.getElementById("nastyBtn");
+      const nastySub = document.getElementById("nastySub");
+      const gasBtn = document.getElementById("gasBtn");
+
+      const startModal = document.getElementById("startModal");
+      const startGameBtn = document.getElementById("startGameBtn");
+      const endModal = document.getElementById("endModal");
+      const endTitle = document.getElementById("endTitle");
+      const endDesc = document.getElementById("endDesc");
+      const endStats = document.getElementById("endStats");
+      const playAgainBtn = document.getElementById("playAgainBtn");
+      const shopModal = document.getElementById("shopModal");
+      const closeShopBtn = document.getElementById("closeShopBtn");
+      const shopList = document.getElementById("shopList");
+
+      const TIMES_OF_DAY = [
+        { id: "morning", label: "Утро", skyTop: "#38bdf8", skyBot: "#fde68a", lampAlpha: 0.08, winLit: 0.25 },
+        { id: "day", label: "День", skyTop: "#0284c7", skyBot: "#bae6fd", lampAlpha: 0.0, winLit: 0.12 },
+        { id: "sunset", label: "Закат", skyTop: "#312e81", skyBot: "#fb7185", lampAlpha: 0.55, winLit: 0.65 },
+        { id: "night", label: "Ночь", skyTop: "#050816", skyBot: "#1e1b4b", lampAlpha: 0.92, winLit: 0.92 }
+      ];
+
+      const MAXIM_NORMAL = [
+        "гони братан", "давай бро", "газуй в пол!", "держись рома!", "ещё чуть-чуть!",
+        "трасса наша!", "не тормози!", "угли ждут!", "Шавуха близко!", "Рома, смотри дорогу!",
+        "Хантер не подведёт", "жми, пока горячо", "мы почти у шашлыков"
+      ];
+      const MAXIM_PANIC = [
+        "подожди там жанна давай заберем", "ДОГОНЯЮТ!!", "жми газ братан!!", "РОМА КИДАЙ ПИВО!!",
+        "они сзади!!", "шот не шутки!!", "держись крепче!!", "не дай им подъехать!!"
+      ];
+      const GIRLS_PHRASES = [
+        "я росла с мамой", "купите пива", "может на фудкорт?", "максим я люблю тебя",
+        "рома поехали ко мне", "стой, мы почти!", "шотик и погнали", "вы куда без нас",
+        "мы вас найдём", "не убежите", "шашлыки потом", "давайте с нами",
+        "клеши в моде", "я в тренде", "погоня кайф"
+      ];
+      const BOSS_PHRASES = [
+        "МЫ БОССЫ ГРЯЗУЛЕК", "КЛЕШИ РЕШАЮТ", "ХУДЫЕ НО БЫСТРЫЕ", "НЕФОРСКИЙ УЛЬТРА",
+        "ВАМ КОНЕЦ", "ДОГОНИМ И В КЛУБ"
+      ];
+      const BUM_NAMES = [
+        "Жора", "Артём", "Лёха", "Серёга", "Валера", "Толян", "Димон", "Колян",
+        "Паша", "Саня", "Юрец", "Гриша"
+      ];
+
+      const GOAL_DIST = 2400;
+      const SHOT_DIST = 600;
+
+      const UPGRADES_DEF = [
+        { id: "engine", name: "Турбо-движок V8", desc: "Быстрее разгон и выше потолок скорости УАЗа.", baseCost: 25, maxLevel: 5 },
+        { id: "brakes", name: "Усиленные тормоза", desc: "Быстрее тормозит, чтобы вовремя подобрать Жору или Артёма.", baseCost: 20, maxLevel: 4 },
+        { id: "beerBox", name: "Ящик пива Ромы", desc: "Сильнее замедляет грязулек и сокращает КД броска.", baseCost: 30, maxLevel: 4 },
+        { id: "antiShot", name: "Анти-шот глушилка", desc: "Срезает максимальную скорость шота грязулек после 600 м.", baseCost: 35, maxLevel: 4 },
+        { id: "magnet", name: "Шашлычный магнит", desc: "+40% монет за дистанцию и подбор бомжей на шашлыки.", baseCost: 25, maxLevel: 5 },
+        { id: "subwoofer", name: "Сабвуфер и мигалка", desc: "Качает атмосферу и даёт +15 монет сразу при покупке.", baseCost: 20, maxLevel: 3 }
+      ];
+
+      // Audio
+      let audioCtx = null;
+      function ensureAudio() {
+        if (!audioCtx) {
+          try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      }
+
+      function playTone(freq, duration, type, volume) {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type || "square";
+        osc.frequency.value = freq;
+        gain.gain.value = volume || 0.08;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.stop(audioCtx.currentTime + duration);
+      }
+
+      function sfxThrow() { playTone(180, 0.12, "sawtooth", 0.07); playTone(90, 0.18, "triangle", 0.05); }
+      function sfxHit() { playTone(120, 0.15, "square", 0.09); playTone(60, 0.22, "sawtooth", 0.06); }
+      function sfxPickup() { playTone(440, 0.1, "sine", 0.08); playTone(660, 0.15, "sine", 0.07); }
+      function sfxCoin() { playTone(880, 0.06, "sine", 0.05); }
+      function sfxWin() { playTone(523, 0.15, "sine", 0.08); setTimeout(() => playTone(659, 0.15, "sine", 0.08), 120); setTimeout(() => playTone(784, 0.25, "sine", 0.09), 240); }
+      function sfxLose() { playTone(200, 0.3, "sawtooth", 0.09); setTimeout(() => playTone(140, 0.4, "sawtooth", 0.08), 200); }
+      function sfxShot() { playTone(300, 0.08, "square", 0.07); playTone(150, 0.25, "sawtooth", 0.08); }
+
+      const SAVE_KEY = "uaz_hunter_save_v2";
+
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch (e) { return null; }
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify({
+            coins: Math.floor(state.coins),
+            upgrades: state.upgrades,
+            bestDist: state.bestDist || 0,
+            wins: state.wins || 0,
+            level: state.level || 1
+          }));
+        } catch (e) {}
+      }
+
+      const state = {
+        running: false,
+        ended: false,
+        pausedForShop: false,
+        timeIndex: 2,
+        uazSpeed: 75,
+        distance: 150,
+        coins: 40,
+        coinAcc: 0,
+        gasHeld: false,
+        brakeHeld: false,
+
+        nastyCooldown: 0,
+        shotTriggered400: false,
+        shotTimer: 0,
+        shotCooldown: 0,         // 25 сек после шота
+        slowTimer: 0,
+        boostTimer: 0,
+        captureTimer: 0,
+        slideTimer: 0,          // лужа — скольжение
+        vodkaCooldown: 0,         // кулдаун палёной водки от бомжей
+        paused: false,
+
+        upgrades: {
+          engine: 0,
+          brakes: 0,
+          beerBox: 0,
+          antiShot: 0,
+          magnet: 0,
+          subwoofer: 0
+        },
+
+        girlsSpeed: 72,
+        girlsTargetSpeed: 72,
+        girlsModeTimer: 2.2,
+        girlsMode: "run",
+        girlsStepPhase: 0,
+        girlsSayTimer: 1.5,
+        girlsBubble: "",
+        girlsBubbleTimer: 0,
+
+        maximSayTimer: 1.2,
+        maximBubble: "",
+        maximBubbleTimer: 0,
+
+        bumSpawnTimer: 14,
+        bum: null,              // бомж на дороге
+        onboardBums: [],        // бомжи на крыше УАЗа (накапливаются)
+
+        bottles: [],
+        particles: [],
+        exhaust: [],
+        puddles: [],            // лужи на дороге
+
+        roadScroll: 0,
+        wheelAngle: 0,
+        suspBounce: 0,
+        bannerMsg: "",
+        bannerType: "",
+        bannerTimer: 0,
+
+        runTime: 0,
+        maxSpeedReached: 0,
+        bestDist: 0,
+        wins: 0,
+        level: 1,
+        coinsThisRun: 0,
+        bossActive: false,
+        bossTimer: 0,
+        bossSpawnedThisRun: false
+      };
+
+      // Load save
+      (function initSave() {
+        const s = loadSave();
+        if (s) {
+          state.coins = Math.max(0, s.coins || 40);
+          if (s.upgrades) {
+            for (const k of Object.keys(state.upgrades)) {
+              state.upgrades[k] = Math.min(UPGRADES_DEF.find(d => d.id === k)?.maxLevel || 5, s.upgrades[k] || 0);
+            }
+          }
+          state.bestDist = s.bestDist || 0;
+          state.wins = s.wins || 0;
+          state.level = Math.max(1, s.level || 1);
+        }
+      })();
+
+      let viewW = 360;
+      let viewH = 420;
+      let lastTs = 0;
+
+      function resizeCanvas() {
+        const rect = gameArea.getBoundingClientRect();
+        viewW = Math.max(280, Math.floor(rect.width || window.innerWidth));
+        viewH = Math.max(200, Math.floor(rect.height || 360));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        canvas.width = Math.floor(viewW * dpr);
+        canvas.height = Math.floor(viewH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function setBanner(text, type, duration) {
+        state.bannerMsg = text;
+        state.bannerType = type || "slow";
+        state.bannerTimer = duration || 2.2;
+      }
+
+      function getUpgradeCost(def) {
+        const lvl = state.upgrades[def.id] || 0;
+        return Math.round(def.baseCost * Math.pow(1.45, lvl));
+      }
+
+      function renderShop() {
+        shopCoinsPill.textContent = Math.floor(state.coins);
+        shopList.innerHTML = "";
+        for (const def of UPGRADES_DEF) {
+          const lvl = state.upgrades[def.id] || 0;
+          const isMax = lvl >= def.maxLevel;
+          const cost = getUpgradeCost(def);
+
+          const row = document.createElement("div");
+          row.className = "shop-item";
+
+          const info = document.createElement("div");
+          info.className = "shop-info";
+          info.innerHTML =
+            "<h4>" + def.name +
+            " <span style='color:#93c5fd;font-size:11px;'>(Ур. " + lvl + "/" + def.maxLevel + ")</span></h4><p>" +
+            def.desc + "</p>";
+
+          const btn = document.createElement("button");
+          btn.className = "buy-btn";
+          btn.type = "button";
+          if (isMax) {
+            btn.textContent = "МАКС";
+            btn.disabled = true;
+          } else {
+            btn.textContent = cost;
+            btn.disabled = Math.floor(state.coins) < cost;
+            btn.addEventListener("click", function () {
+              if (Math.floor(state.coins) < cost || lvl >= def.maxLevel) return;
+              state.coins -= cost;
+              state.upgrades[def.id] = lvl + 1;
+              if (def.id === "subwoofer") {
+                state.coins += 15;
+                setBanner("Сабвуфер качает! +15 монет", "pickup", 2.0);
+                sfxPickup();
+              } else {
+                setBanner("Прокачано: " + def.name, "pickup", 1.8);
+                sfxCoin();
+              }
+              saveProgress();
+              updateHud();
+              renderShop();
+            });
+          }
+
+          row.appendChild(info);
+          row.appendChild(btn);
+          shopList.appendChild(row);
+        }
+      }
+
+      function resetGame(startImmediately) {
+        state.ended = false;
+        state.pausedForShop = false;
+        state.uazSpeed = 76;
+        state.distance = 150;
+        state.coinAcc = 0;
+        state.gasHeld = false;
+        state.brakeHeld = false;
+        brakeBtn.classList.remove("active");
+        gasBtn.classList.remove("active");
+
+        state.nastyCooldown = 0;
+        state.shotTriggered400 = false;
+        state.shotTimer = 0;
+        state.shotCooldown = 0;
+        state.slowTimer = 0;
+        state.boostTimer = 0;
+        state.captureTimer = 0;
+        state.slideTimer = 0;
+        state.vodkaCooldown = 0;
+        state.paused = false;
+        if (pauseBtn) pauseBtn.textContent = "⏸";
+
+        const startMul = 1 + ((state.level || 1) - 1) * 0.1;
+        state.girlsSpeed = 72 * startMul;
+        state.girlsTargetSpeed = 72 * startMul;
+        state.girlsModeTimer = 2.0;
+        state.girlsMode = "run";
+        state.girlsSayTimer = 1.1;
+        state.girlsBubble = GIRLS_PHRASES[0];
+        state.girlsBubbleTimer = 2.1;
+
+        state.maximSayTimer = 1.6;
+        state.maximBubble = MAXIM_NORMAL[0];
+        state.maximBubbleTimer = 2.0;
+
+        state.bumSpawnTimer = 16 + Math.random() * 8;
+        state.bum = null;
+        state.onboardBums = [];
+        state.bottles = [];
+        state.particles = [];
+        state.exhaust = [];
+        state.puddles = [];
+        state.bannerMsg = "";
+        state.bannerTimer = 0;
+
+        state.runTime = 0;
+        state.maxSpeedReached = 0;
+        state.coinsThisRun = 0;
+        state.bossActive = false;
+        state.bossTimer = 0;
+        state.bossSpawnedThisRun = false;
+
+        endModal.classList.remove("open");
+        startModal.classList.remove("open");
+        shopModal.classList.remove("open");
+
+        state.running = Boolean(startImmediately);
+        updateHud();
+      }
+
+      function triggerEnding(victory) {
+        if (state.ended) return;
+        state.ended = true;
+        state.running = false;
+        state.gasHeld = false;
+        state.brakeHeld = false;
+
+        if (state.distance > state.bestDist) state.bestDist = Math.floor(state.distance);
+
+        if (victory) {
+          const bonus = 100 + state.upgrades.magnet * 25 + state.level * 20;
+          state.coins += bonus;
+          state.coinsThisRun += bonus;
+          state.wins = (state.wins || 0) + 1;
+          state.level = (state.level || 1) + 1;
+          endTitle.textContent = "УЕХАЛИ В ЗАКАТ НА ШАШЛЫКИ!";
+          endDesc.textContent =
+            "Оторвались на " + GOAL_DIST + " м! Уровень " + (state.level - 1) + " → " + state.level +
+            ". Грязульки в следующий раз будут жёстче. Бонус: +" + bonus;
+          sfxWin();
+        } else {
+          endTitle.textContent = "ДОГНАЛИ И ПОВЕЛИ В КЛУБ!";
+          endDesc.textContent =
+            "Дистанция ≤ 30 м держалась 7 секунд — грязульки окружили УАЗ Хантер и утащили Максима и Рому на танцпол! Уровень: " +
+            (state.level || 1);
+          sfxLose();
+        }
+
+        endStats.innerHTML =
+          "<span>Время: " + Math.floor(state.runTime) + "с</span>" +
+          "<span>Макс. скорость: " + Math.round(state.maxSpeedReached) + "</span>" +
+          "<span>Монет: +" + Math.floor(state.coinsThisRun) + "</span>";
+
+        saveProgress();
+        updateHud();
+        endModal.classList.add("open");
+      }
+
+      function throwBeerByRoma() {
+        if (!state.running || state.ended || state.pausedForShop) return;
+        if (state.nastyCooldown > 0) return;
+
+        ensureAudio();
+        sfxThrow();
+
+        const cdReduction = Math.min(2.4, state.upgrades.beerBox * 0.5);
+        state.nastyCooldown = Math.max(2.5, 5.0 - cdReduction);
+
+        const roadY = getRoadY();
+        const uazX = getUazX();
+        const startX = uazX + 8;
+        const startY = roadY - 48;
+        const targetX = getGirlsX() + 6;
+        const dx = targetX - startX; // обычно отрицательный (влево)
+
+        // Считаем скорость так, чтобы долететь примерно за 0.7 сек
+        const flightTime = 0.7;
+        const baseVx = dx / flightTime;
+        const baseVy = -220; // умеренная дуга
+
+        const count = state.upgrades.beerBox >= 2 ? 2 : 1;
+        for (let i = 0; i < count; i++) {
+          state.bottles.push({
+            x: startX - i * 12,
+            y: startY + i * 3,
+            vx: baseVx + (Math.random() - 0.5) * 30 - i * 15,
+            vy: baseVy - i * 20,
+            rot: 0,
+            vRot: 14 + i * 4,
+            life: 2.2,
+            homing: true
+          });
+        }
+
+        state.maximBubble = "нате, ловите пенное!";
+        state.maximBubbleTimer = 1.6;
+
+        if (navigator.vibrate) navigator.vibrate(35);
+      }
+
+      function updateOverlays() {
+        const parts = [];
+
+        if (state.captureTimer > 0 && state.distance <= 30) {
+          const rem = Math.max(0, 7.0 - state.captureTimer).toFixed(1);
+          parts.push(
+            '<div class="alert-box alert-danger">ДИСТАНЦИЯ ≤ 30м! ДО КЛУБА: ' + rem + " сек</div>"
+          );
+        }
+
+        if (state.bossActive) {
+          parts.push(
+            '<div class="alert-box alert-shot">БОССЫ В КЛЕШАХ! ' +
+              state.bossTimer.toFixed(1) + "с</div>"
+          );
+        } else if (state.shotTimer > 0) {
+          parts.push(
+            '<div class="alert-box alert-shot">ШОТ СРАБОТАЛ! Грязульки летят (' +
+              state.shotTimer.toFixed(1) + "с)</div>"
+          );
+        } else if (state.shotCooldown > 0) {
+          parts.push(
+            '<div class="alert-box alert-slow">Шот КД: ' + state.shotCooldown.toFixed(0) + "с</div>"
+          );
+        }
+
+        if (state.slowTimer > 0) {
+          parts.push(
+            '<div class="alert-box alert-slow">СБИЛИ! −50 км/ч ещё ' +
+              state.slowTimer.toFixed(1) + "с</div>"
+          );
+        }
+
+        if (state.boostTimer > 0) {
+          parts.push(
+            '<div class="alert-box alert-boost">БУСТ! +25 км/ч ещё ' +
+              state.boostTimer.toFixed(1) + "с</div>"
+          );
+        }
+
+        if (state.slideTimer > 0) {
+          parts.push(
+            '<div class="alert-box alert-slow">ЛУЖА! Скольжение ' +
+              state.slideTimer.toFixed(1) + "с</div>"
+          );
+        }
+
+        if (state.onboardBums.length > 0) {
+          const names = state.onboardBums.map(b => b.name).join(", ");
+          parts.push(
+            '<div class="alert-box alert-pickup">На крыше: ' + names +
+              ' · водка через ' + Math.max(0, state.vodkaCooldown).toFixed(0) + "с</div>"
+          );
+        }
+
+        if (state.bannerTimer > 0 && state.bannerMsg) {
+          let cls = "alert-box alert-slow";
+          if (state.bannerType === "pickup") cls = "alert-box alert-pickup";
+          else if (state.bannerType === "boost") cls = "alert-box alert-boost";
+          parts.push('<div class="' + cls + '">' + state.bannerMsg + "</div>");
+        }
+
+        statusOverlay.innerHTML = parts.join("");
+      }
+
+      function updateHud() {
+        let effectiveSpeed = state.uazSpeed;
+        if (state.slowTimer > 0) effectiveSpeed = Math.max(0, effectiveSpeed - 50);
+        if (state.boostTimer > 0) effectiveSpeed += 25;
+        effectiveSpeed = Math.max(0, Math.round(effectiveSpeed));
+
+        uazSpeedPill.textContent = "УАЗ: " + effectiveSpeed + " км/ч";
+        distPill.textContent = "Дист: " + Math.max(0, Math.round(state.distance)) + " м · Ур." + (state.level || 1);
+        coinsPill.textContent = Math.floor(state.coins);
+
+        if (state.distance <= 30 && state.captureTimer > 0) {
+          distPill.classList.add("danger");
+        } else {
+          distPill.classList.remove("danger");
+        }
+
+        const pct = Math.max(0, Math.min(100, (state.distance / GOAL_DIST) * 100));
+        progressFill.style.width = pct.toFixed(1) + "%";
+
+        const tod = TIMES_OF_DAY[state.timeIndex];
+        timeBtn.textContent = tod.label;
+
+        if (state.nastyCooldown > 0) {
+          nastyBtn.disabled = true;
+          nastySub.textContent = "КД " + state.nastyCooldown.toFixed(1) + "с";
+        } else {
+          nastyBtn.disabled = !state.running || state.ended || state.pausedForShop;
+          const cdBase = Math.max(2.8, 5.0 - Math.min(2.2, state.upgrades.beerBox * 0.45));
+          nastySub.textContent = "Рома кинет пиво (" + cdBase.toFixed(1) + "с)";
+        }
+      }
+
+      function getEffectiveUazSpeed() {
+        let s = state.uazSpeed;
+        if (state.slowTimer > 0) s = Math.max(0, s - 50);
+        if (state.boostTimer > 0) s += 25;
+        if (state.slideTimer > 0) s = Math.max(0, s - 8); // скольжение чуть режет
+        return Math.max(0, s);
+      }
+
+      function stepSimulation(dt) {
+        if (state.bannerTimer > 0) state.bannerTimer = Math.max(0, state.bannerTimer - dt);
+        if (state.maximBubbleTimer > 0) state.maximBubbleTimer = Math.max(0, state.maximBubbleTimer - dt);
+        if (state.girlsBubbleTimer > 0) state.girlsBubbleTimer = Math.max(0, state.girlsBubbleTimer - dt);
+
+        if (!state.running || state.ended || state.pausedForShop || state.paused) {
+          updateOverlays();
+          return;
+        }
+
+        state.runTime += dt;
+
+        if (state.nastyCooldown > 0) state.nastyCooldown = Math.max(0, state.nastyCooldown - dt);
+        if (state.shotTimer > 0) state.shotTimer = Math.max(0, state.shotTimer - dt);
+        if (state.slowTimer > 0) state.slowTimer = Math.max(0, state.slowTimer - dt);
+        if (state.boostTimer > 0) state.boostTimer = Math.max(0, state.boostTimer - dt);
+        if (state.bossActive) {
+          state.bossTimer -= dt;
+          if (state.bossTimer <= 0) {
+            state.bossActive = false;
+            setBanner("Боссы отстали... пока", "pickup", 2.0);
+          }
+        }
+        if (!state.bossSpawnedThisRun && state.distance >= GOAL_DIST * 0.45 && state.shotTimer <= 0) {
+          state.bossSpawnedThisRun = true;
+          state.bossActive = true;
+          state.bossTimer = 18 + Math.min(8, (state.level || 1) * 1.5);
+          state.girlsMode = "sprint";
+          state.girlsModeTimer = state.bossTimer;
+          state.girlsBubble = BOSS_PHRASES[Math.floor(Math.random() * BOSS_PHRASES.length)];
+          state.girlsBubbleTimer = 2.8;
+          state.maximBubble = "БОССЫ ГРЯЗУЛЕК!! КЛЕШИ НА ГОРИЗОНТЕ!!";
+          state.maximBubbleTimer = 2.6;
+          setBanner("БОССЫ! Ультра-нефорские худые в клешах!", "shot", 3.0);
+          sfxShot();
+        }
+        // slideTimer обновляется ниже в блоке луж
+
+        const maxUazSpeed = 165 + state.upgrades.engine * 18;
+        const accelRate = 62 + state.upgrades.engine * 10;
+        const brakeRate = 95 + state.upgrades.brakes * 24;
+
+        if (state.gasHeld) {
+          state.uazSpeed += accelRate * dt;
+          state.suspBounce = Math.min(1, state.suspBounce + dt * 5);
+        } else if (state.brakeHeld) {
+          state.uazSpeed -= brakeRate * dt;
+          state.suspBounce = Math.max(-1, state.suspBounce - dt * 6);
+        } else {
+          state.uazSpeed -= 14 * dt;
+          state.suspBounce *= Math.pow(0.08, dt);
+        }
+
+        state.uazSpeed = Math.max(0, Math.min(maxUazSpeed, state.uazSpeed));
+        const currentUazSpeed = getEffectiveUazSpeed();
+        if (currentUazSpeed > state.maxSpeedReached) state.maxSpeedReached = currentUazSpeed;
+
+        // Exhaust particles when accelerating
+        if (state.gasHeld && currentUazSpeed > 20 && Math.random() < 0.4) {
+          const ux = getUazX();
+          state.exhaust.push({
+            x: ux - 4,
+            y: getRoadY() - 18 + (Math.random() - 0.5) * 6,
+            vx: -40 - Math.random() * 50,
+            vy: (Math.random() - 0.5) * 20,
+            life: 0.35 + Math.random() * 0.2,
+            size: 3 + Math.random() * 3
+          });
+        }
+
+        // Шот: первый раз при пересечении SHOT_DIST, потом КД 25 сек.
+        // Если после КД дистанция всё ещё ≥ SHOT_DIST — срабатывает сразу.
+        // Если меньше — ждёт следующего пересечения.
+        if (state.shotCooldown > 0) {
+          state.shotCooldown = Math.max(0, state.shotCooldown - dt);
+        }
+
+        const canShot = state.shotTimer <= 0 && state.shotCooldown <= 0;
+        if (canShot && state.distance >= SHOT_DIST) {
+          state.shotTriggered400 = true;
+          state.shotTimer = 15.0;
+          state.shotCooldown = 25.0; // перезарядка после этого шота
+          state.girlsMode = "sprint";
+          state.girlsModeTimer = 15.0;
+          state.girlsBubble = "ШОТ ЗАЛЕТЕЛ!! ДОГОНЯЕМ!!";
+          state.girlsBubbleTimer = 2.8;
+          state.maximBubble = "ДОГОНЯЮТ!! ОНИ ПИЛИ ШОТ!!";
+          state.maximBubbleTimer = 2.6;
+          setBanner("ШОТ! Грязульки ускорились на 15 сек (КД 25с)", "shot", 2.5);
+          sfxShot();
+          if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
+        }
+
+        const lvl = Math.max(1, state.level || 1);
+        const lvlMul = 1 + (lvl - 1) * 0.12; // +12% к скорости за уровень
+
+        state.girlsModeTimer -= dt;
+        if (state.girlsModeTimer <= 0) {
+          const r = Math.random();
+          if (state.shotTimer > 0 || state.bossActive) {
+            state.girlsMode = "sprint";
+            state.girlsModeTimer = 1.8;
+          } else if (r < 0.16) {
+            state.girlsMode = "rest";
+            state.girlsModeTimer = 1.0 + Math.random() * 0.8;
+            state.girlsTargetSpeed = (20 + Math.random() * 14) * lvlMul;
+          } else if (r < 0.55) {
+            state.girlsMode = "sprint";
+            state.girlsModeTimer = 1.8 + Math.random() * 1.6;
+            state.girlsTargetSpeed = (108 + Math.random() * 38) * lvlMul;
+          } else {
+            state.girlsMode = "run";
+            state.girlsModeTimer = 1.8 + Math.random() * 1.8;
+            state.girlsTargetSpeed = (70 + Math.random() * 30) * lvlMul;
+          }
+        }
+
+        if (state.shotTimer > 0 || state.bossActive) {
+          const baseShot = state.bossActive ? 340 : 310;
+          const shotCap = Math.max(200, (baseShot + (lvl - 1) * 18) - state.upgrades.antiShot * 30);
+          state.girlsTargetSpeed = shotCap;
+          state.girlsSpeed += (state.girlsTargetSpeed - state.girlsSpeed) * Math.min(1, dt * 2.8);
+        } else {
+          const lerpSpeed = state.girlsMode === "rest" ? 3.6 : 2.3;
+          state.girlsSpeed += (state.girlsTargetSpeed - state.girlsSpeed) * Math.min(1, dt * lerpSpeed);
+        }
+        state.girlsSpeed = Math.max(5, Math.min(380, state.girlsSpeed));
+
+        const uazMs = currentUazSpeed * 0.22;
+        const girlsMs = state.girlsSpeed * 0.22;
+
+        state.distance += (uazMs - girlsMs) * dt;
+        state.distance = Math.max(0, Math.min(GOAL_DIST + 80, state.distance));
+
+        if (currentUazSpeed > 10) {
+          const magnetMul = 1 + state.upgrades.magnet * 0.4;
+          state.coinAcc += (currentUazSpeed / 125) * magnetMul * dt * 6.5;
+          if (state.coinAcc >= 1) {
+            const add = Math.floor(state.coinAcc);
+            state.coins += add;
+            state.coinsThisRun += add;
+            state.coinAcc -= add;
+            if (Math.random() < 0.15) sfxCoin();
+          }
+        }
+
+        state.roadScroll += uazMs * 18 * dt;
+        state.wheelAngle += uazMs * 0.45 * dt;
+        state.girlsStepPhase += Math.max(2, girlsMs * 0.85) * dt;
+
+        state.maximSayTimer -= dt;
+        if (state.maximSayTimer <= 0) {
+          state.maximSayTimer = 2.6 + Math.random() * 2.2;
+          if (state.distance <= 95 || state.shotTimer > 0) {
+            state.maximBubble = MAXIM_PANIC[Math.floor(Math.random() * MAXIM_PANIC.length)];
+          } else {
+            state.maximBubble = MAXIM_NORMAL[Math.floor(Math.random() * MAXIM_NORMAL.length)];
+          }
+          state.maximBubbleTimer = 2.2;
+        }
+
+        state.girlsSayTimer -= dt;
+        if (state.girlsSayTimer <= 0) {
+          state.girlsSayTimer = 2.4 + Math.random() * 2.3;
+          state.girlsBubble = GIRLS_PHRASES[Math.floor(Math.random() * GIRLS_PHRASES.length)];
+          state.girlsBubbleTimer = 2.3;
+        }
+
+        // ——— Бомжи (не спавнятся во время шота, накапливаются на крыше) ———
+        if (!state.bum) {
+          if (state.shotTimer <= 0) {
+            state.bumSpawnTimer -= dt;
+            if (state.bumSpawnTimer <= 6.0 && state.bumSpawnTimer > 5.6 && state.bannerTimer <= 0) {
+              setBanner("Впереди на дороге бомж! Приготовься", "slow", 2.8);
+            }
+            if (state.bumSpawnTimer <= 0) {
+              state.bumSpawnTimer = 14 + Math.random() * 10;
+              const bumName = BUM_NAMES[Math.floor(Math.random() * BUM_NAMES.length)];
+              state.bum = {
+                name: bumName,
+                x: viewW + 80,
+                y: getRoadY(),
+                hit: false,
+                picked: false,
+                warnedClose: false
+              };
+              setBanner("На дороге " + bumName + "! Можно забрать до 100 км/ч", "slow", 2.3);
+            }
+          } else {
+            state.bumSpawnTimer = Math.max(state.bumSpawnTimer, 4);
+          }
+        } else {
+          const relSpeed = uazMs * 16;
+          state.bum.x -= relSpeed * dt;
+
+          const uazX = getUazX();
+          const dx = Math.abs(state.bum.x - (uazX + 42));
+
+          if (!state.bum.warnedClose && dx < 160 && dx > 70 && !state.bum.hit && !state.bum.picked) {
+            state.bum.warnedClose = true;
+            setBanner("Близко! " + state.bum.name + " — можно забрать до 100 км/ч", "slow", 2.0);
+          }
+
+          // Подбор до 100 км/ч — накапливаются на крыше
+          if (!state.bum.hit && !state.bum.picked && dx < 70 && currentUazSpeed <= 100) {
+            state.bum.picked = true;
+            const reward = 35 + state.upgrades.magnet * 15;
+            state.coins += reward;
+            state.coinsThisRun += reward;
+            state.boostTimer = 6.0;
+            state.onboardBums.push({ name: state.bum.name });
+            if (state.vodkaCooldown <= 0) state.vodkaCooldown = 3 + Math.random() * 3;
+            const count = state.onboardBums.length;
+            state.maximBubble = state.bum.name + " на крыше! Всего " + count;
+            state.maximBubbleTimer = 2.4;
+            setBanner(state.bum.name + " на крыше! +" + reward + " · бомжей: " + count, "pickup", 2.5);
+            sfxPickup();
+            if (navigator.vibrate) navigator.vibrate(50);
+            state.bum = null;
+          } else if (state.bum && !state.bum.hit && !state.bum.picked && dx < 34 && currentUazSpeed > 100) {
+            state.bum.hit = true;
+            state.slowTimer = 10.0;
+            state.maximBubble = "ой, зацепили " + state.bum.name + "!";
+            state.maximBubbleTimer = 2.2;
+            setBanner("Сбили " + state.bum.name + "! −50 км/ч на 10 сек", "slow", 2.5);
+            sfxHit();
+            if (navigator.vibrate) navigator.vibrate([30, 20, 40]);
+          }
+
+          if (state.bum && state.bum.x < -120) state.bum = null;
+        }
+
+        // Бомжи на крыше кидают палёную водку раз в 20–30 сек (чем больше — тем сильнее)
+        if (state.onboardBums.length > 0) {
+          state.vodkaCooldown -= dt;
+          if (state.vodkaCooldown <= 0) {
+            state.vodkaCooldown = 20 + Math.random() * 10;
+            const thrower = state.onboardBums[Math.floor(Math.random() * state.onboardBums.length)];
+            const extra = Math.min(20, (state.onboardBums.length - 1) * 8);
+            const totalSlow = 30 + extra;
+            state.girlsSpeed = Math.max(8, state.girlsSpeed - totalSlow);
+            state.girlsTargetSpeed = Math.max(8, state.girlsTargetSpeed - totalSlow * 0.9);
+            state.girlsMode = "rest";
+            state.girlsModeTimer = Math.max(state.girlsModeTimer, 1.8);
+            state.girlsBubble = "фу, палёная водка!!";
+            state.girlsBubbleTimer = 2.0;
+            state.maximBubble = thrower.name + " кинул водку!";
+            state.maximBubbleTimer = 2.0;
+            setBanner(thrower.name + " кинул водку! −" + totalSlow + " км/ч (" + state.onboardBums.length + " на крыше)", "pickup", 2.2);
+            sfxHit();
+            const gx = getGirlsX();
+            const ry = getRoadY();
+            for (let p = 0; p < 16; p++) {
+              state.particles.push({
+                x: gx + (Math.random() - 0.5) * 40,
+                y: ry - 30 - Math.random() * 20,
+                vx: (Math.random() - 0.5) * 120,
+                vy: -80 - Math.random() * 100,
+                life: 0.5 + Math.random() * 0.3,
+                color: p % 2 === 0 ? "#a3e635" : "#84cc16"
+              });
+            }
+          }
+        }
+
+        // ——— Лужи (редко) ———
+        if (Math.random() < 0.0018 * dt * 60 && state.puddles.length < 2) {
+          state.puddles.push({
+            x: viewW + 40 + Math.random() * 80,
+            w: 55 + Math.random() * 40,
+            hit: false
+          });
+        }
+        for (let i = state.puddles.length - 1; i >= 0; i--) {
+          const pud = state.puddles[i];
+          pud.x -= uazMs * 17 * dt;
+          if (pud.x < -100) {
+            state.puddles.splice(i, 1);
+            continue;
+          }
+          const uazX = getUazX();
+          if (!pud.hit && Math.abs(pud.x + pud.w * 0.5 - (uazX + 40)) < pud.w * 0.55) {
+            pud.hit = true;
+            const slideAmt = 12 + Math.random() * 10; // 12–22 км/ч
+            state.slideTimer = 2.2 + Math.random() * 1.0;
+            state.uazSpeed = Math.max(0, state.uazSpeed - slideAmt);
+            setBanner("Лужа! УАЗ скользит (−" + Math.round(slideAmt) + " км/ч)", "slow", 2.0);
+            sfxHit();
+            if (navigator.vibrate) navigator.vibrate(25);
+          }
+        }
+
+        if (state.slideTimer > 0) {
+          state.slideTimer = Math.max(0, state.slideTimer - dt);
+          // Во время скольжения чуть сильнее теряем скорость
+          if (!state.gasHeld) state.uazSpeed = Math.max(0, state.uazSpeed - 18 * dt);
+        }
+
+        // Bottles — с лёгким самонаведением и широким хитбоксом
+        const roadY = getRoadY();
+        const girlsX = getGirlsX();
+        for (let i = state.bottles.length - 1; i >= 0; i--) {
+          const b = state.bottles[i];
+
+          // Лёгкое самонаведение в сторону текущей позиции грязулек
+          if (b.homing) {
+            const desiredVx = (girlsX + 8 - b.x) * 2.2;
+            b.vx += (desiredVx - b.vx) * Math.min(1, dt * 3.5);
+          }
+
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          b.vy += 480 * dt; // чуть меньше гравитация — дольше в воздухе
+          b.rot += b.vRot * dt;
+
+          if (b.life !== undefined) {
+            b.life -= dt;
+            if (b.life <= 0) {
+              state.bottles.splice(i, 1);
+              continue;
+            }
+          }
+
+          // Очень щедрый хитбокс
+          const dxHit = Math.abs(b.x - (girlsX + 8));
+          const inAirNear = b.y >= roadY - 85 && b.y <= roadY + 15;
+          const hitGirls = dxHit < 70 && inAirNear;
+
+          if (hitGirls || b.y >= roadY - 1) {
+            for (let p = 0; p < 14; p++) {
+              state.particles.push({
+                x: b.x,
+                y: Math.min(b.y, roadY - 1),
+                vx: (Math.random() - 0.5) * 220,
+                vy: -60 - Math.random() * 150,
+                life: 0.45 + Math.random() * 0.3,
+                color: p % 2 === 0 ? "#fef08a" : "#86efac"
+              });
+            }
+            if (hitGirls) {
+              const slowAmt = 48 + state.upgrades.beerBox * 14;
+              state.girlsSpeed = Math.max(8, state.girlsSpeed - slowAmt);
+              state.girlsTargetSpeed = Math.max(8, state.girlsTargetSpeed - slowAmt * 0.9);
+              state.girlsMode = "rest";
+              state.girlsModeTimer = 1.6 + state.upgrades.beerBox * 0.4;
+              state.girlsBubble = "ай, пиво в спину!!";
+              state.girlsBubbleTimer = 1.9;
+              setBanner("Пиво попало! Грязульки замедлились", "pickup", 1.7);
+              sfxHit();
+              if (navigator.vibrate) navigator.vibrate(45);
+            }
+            state.bottles.splice(i, 1);
+          }
+        }
+
+        // Particles
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 430 * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) state.particles.splice(i, 1);
+        }
+
+        // Exhaust
+        for (let i = state.exhaust.length - 1; i >= 0; i--) {
+          const e = state.exhaust[i];
+          e.x += e.vx * dt;
+          e.y += e.vy * dt;
+          e.life -= dt;
+          e.size *= 0.98;
+          if (e.life <= 0) state.exhaust.splice(i, 1);
+        }
+
+        if (state.distance >= GOAL_DIST) {
+          triggerEnding(true);
+          return;
+        }
+
+        if (state.distance <= 30) {
+          state.captureTimer += dt;
+          if (state.captureTimer >= 7.0) {
+            triggerEnding(false);
+            return;
+          }
+        } else {
+          state.captureTimer = Math.max(0, state.captureTimer - dt * 1.6);
+        }
+
+        updateHud();
+        updateOverlays();
+      }
+
+      function getRoadY() {
+        return Math.max(140, Math.round(viewH * 0.76));
+      }
+
+      function getUazX() {
+        return Math.min(viewW - 142, Math.max(145, Math.round(viewW * 0.54)));
+      }
+
+      function getGirlsX() {
+        const maxTrack = Math.max(60, getUazX() - 92);
+        const ratio = Math.min(1, state.distance / (GOAL_DIST * 0.65));
+        return Math.round(18 + (1 - ratio) * (maxTrack - 18));
+      }
+
+      function drawSpeechBubble(x, y, text, accent) {
+        if (!text) return;
+        ctx.save();
+        ctx.font = "bold 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        const padX = 8;
+        const textW = Math.min(190, ctx.measureText(text).width);
+        const boxW = textW + padX * 2;
+        const boxH = 22;
+        const bx = Math.max(6, Math.min(viewW - boxW - 6, x - boxW / 2));
+        const by = Math.max(6, y - boxH - 8);
+
+        ctx.fillStyle = accent || "rgba(15, 23, 42, 0.92)";
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
+        ctx.lineWidth = 1.2;
+
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(bx, by, boxW, boxH, 8);
+        else ctx.rect(bx, by, boxW, boxH);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, bx + boxW / 2, by + boxH / 2 + 0.5, boxW - 10);
+        ctx.restore();
+      }
+
+      function drawScene() {
+        const tod = TIMES_OF_DAY[state.timeIndex];
+        const roadY = getRoadY();
+
+        // Sky
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, roadY);
+        skyGrad.addColorStop(0, tod.skyTop);
+        skyGrad.addColorStop(1, tod.skyBot);
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, viewW, roadY);
+
+        // Sun / Moon
+        ctx.save();
+        if (state.timeIndex === 3) {
+          ctx.fillStyle = "#fef9c3";
+          ctx.beginPath();
+          ctx.arc(viewW * 0.82, roadY * 0.22, 16, 0, Math.PI * 2);
+          ctx.fill();
+          // Stars
+          ctx.fillStyle = "rgba(255,255,255,0.7)";
+          for (let i = 0; i < 18; i++) {
+            const sx = (i * 97 + 40) % viewW;
+            const sy = 12 + (i * 53) % (roadY * 0.45);
+            ctx.fillRect(sx, sy, 2, 2);
+          }
+        } else {
+          ctx.fillStyle = state.timeIndex === 2 ? "#fdba74" : "#fef08a";
+          ctx.beginPath();
+          ctx.arc(viewW * 0.82, roadY * (state.timeIndex === 2 ? 0.46 : 0.22), 20, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Buildings
+        const blockW = 78;
+        const offset = state.roadScroll % blockW;
+        for (let i = -1; i < Math.ceil(viewW / blockW) + 2; i++) {
+          const bx = i * blockW - offset;
+          const h = 46 + ((Math.abs(i * 41) + 23) % 52);
+          ctx.fillStyle = i % 3 === 0 ? "#1e293b" : (i % 3 === 1 ? "#1a2332" : "#172033");
+          ctx.fillRect(bx, roadY - h, blockW - 11, h);
+
+          for (let wy = roadY - h + 8; wy < roadY - 12; wy += 14) {
+            for (let wx = bx + 8; wx < bx + blockW - 22; wx += 14) {
+              const lit = ((wx + wy + i * 7) % 5 === 0) && tod.winLit > 0.2;
+              ctx.fillStyle = lit
+                ? "rgba(253, 224, 71, " + Math.min(0.95, tod.winLit + 0.25) + ")"
+                : "rgba(148, 163, 184, 0.2)";
+              ctx.fillRect(wx, wy, 7, 8);
+            }
+          }
+        }
+
+        // Sidewalk
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(0, roadY - 8, viewW, 10);
+
+        // Road
+        ctx.fillStyle = "#1f2937";
+        ctx.fillRect(0, roadY + 2, viewW, viewH - roadY);
+
+        // Dashes
+        const dashW = 36;
+        const gapW = 34;
+        const totalDash = dashW + gapW;
+        const roadDashOffset = (state.roadScroll * 1.4) % totalDash;
+        ctx.fillStyle = "#e2e8f0";
+        const midRoadY = roadY + Math.max(16, (viewH - roadY) * 0.36);
+        for (let x = -totalDash; x < viewW + totalDash; x += totalDash) {
+          ctx.fillRect(x - roadDashOffset, midRoadY, dashW, 4);
+        }
+
+        // Lamps
+        const lampSpacing = 170;
+        const lampOffset = state.roadScroll % lampSpacing;
+        for (let lx = -lampOffset; lx < viewW + lampSpacing; lx += lampSpacing) {
+          ctx.fillStyle = "#334155";
+          ctx.fillRect(lx, roadY - 56, 4, 56);
+          ctx.fillRect(lx, roadY - 56, 14, 3);
+          if (tod.lampAlpha > 0.1) {
+            const glow = ctx.createRadialGradient(lx + 12, roadY - 53, 2, lx + 12, roadY - 53, 40);
+            glow.addColorStop(0, "rgba(253, 224, 71, " + (tod.lampAlpha * 0.75) + ")");
+            glow.addColorStop(1, "rgba(253, 224, 71, 0)");
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(lx + 12, roadY - 53, 40, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Лужи
+        for (const pud of state.puddles) {
+          ctx.save();
+          ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
+          ctx.beginPath();
+          ctx.ellipse(pud.x + pud.w * 0.5, roadY + 18, pud.w * 0.5, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "rgba(125, 211, 252, 0.25)";
+          ctx.beginPath();
+          ctx.ellipse(pud.x + pud.w * 0.5, roadY + 16, pud.w * 0.35, 4, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Bum on road
+        if (state.bum) {
+          const bx = state.bum.x;
+          const by = state.bum.y + 4;
+          ctx.save();
+          ctx.fillStyle = "#78716c";
+          ctx.fillRect(bx - 7, by - 24, 14, 14);
+          ctx.fillStyle = "#fde68a";
+          ctx.beginPath();
+          ctx.arc(bx, by - 30, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#57534e";
+          ctx.fillRect(bx - 6, by - 10, 5, 12);
+          ctx.fillRect(bx + 1, by - 10, 5, 12);
+          ctx.fillStyle = "#fff";
+          ctx.font = "bold 10px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(state.bum.name, bx, by - 42);
+          ctx.restore();
+        }
+
+        // Girls
+        const gx = getGirlsX();
+        const gy = roadY + 4;
+        const bob = Math.abs(Math.sin(state.girlsStepPhase)) * 5;
+        const legSwing = Math.sin(state.girlsStepPhase) * 8;
+
+        ctx.save();
+        const isBoss = state.bossActive;
+        const runnerCount = isBoss ? 3 : 2;
+        for (let g = 0; g < runnerCount; g++) {
+          const ox = (g - (runnerCount - 1) / 2) * (isBoss ? 18 : 16);
+          const color = isBoss
+            ? (g === 1 ? "#7c3aed" : "#a855f7")
+            : (state.shotTimer > 0 ? "#ef4444" : (g === 0 ? "#ec4899" : "#db2777"));
+          const thin = isBoss ? 0.72 : 1;
+          // Клеши (широкий низ) у боссов
+          ctx.strokeStyle = isBoss ? "#4c1d95" : color;
+          ctx.lineWidth = isBoss ? 5.5 : 3.2;
+          ctx.beginPath();
+          ctx.moveTo(gx + ox, gy - 16 - bob);
+          ctx.lineTo(gx + ox - legSwing * 0.9 - (isBoss ? 4 : 0), gy + 1);
+          ctx.moveTo(gx + ox, gy - 16 - bob);
+          ctx.lineTo(gx + ox + legSwing * 0.9 + (isBoss ? 4 : 0), gy + 1);
+          ctx.stroke();
+          // Худое тело
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.ellipse(gx + ox, gy - 22 - bob, 5.5 * thin, 9 * thin, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Голова
+          ctx.fillStyle = "#fed7aa";
+          ctx.beginPath();
+          ctx.arc(gx + ox + 0.5, gy - 34 - bob, isBoss ? 5.2 : 5.8, 0, Math.PI * 2);
+          ctx.fill();
+          // Волосы / чёлка нефор
+          ctx.fillStyle = isBoss ? "#0f172a" : (g === 0 ? "#7c2d12" : "#1e1b4b");
+          ctx.beginPath();
+          ctx.arc(gx + ox - 1, gy - 37 - bob, isBoss ? 6 : 5, Math.PI * 1.05, Math.PI * 1.95);
+          ctx.fill();
+          if (isBoss) {
+            // Чёлка
+            ctx.fillRect(gx + ox - 5, gy - 40 - bob, 10, 3);
+          }
+        }
+
+        ctx.fillStyle = isBoss ? "#c4b5fd" : "#f9a8d4";
+        ctx.font = "bold 10px sans-serif";
+        ctx.textAlign = "center";
+        const label = isBoss
+          ? "БОССЫ-НЕФОРЫ (" + Math.round(state.girlsSpeed) + " км/ч)"
+          : "грязульки (" + Math.round(state.girlsSpeed) + " км/ч)";
+        ctx.fillText(label, gx + 4, gy - 50 - bob);
+
+        if (state.girlsBubbleTimer > 0 && state.girlsBubble) {
+          drawSpeechBubble(
+            gx + 4,
+            gy - 58 - bob,
+            state.girlsBubble,
+            isBoss ? "rgba(76, 29, 149, 0.95)" : "rgba(157, 23, 77, 0.93)"
+          );
+        }
+        ctx.restore();
+
+        // Bottles
+        for (const b of state.bottles) {
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.rotate(b.rot);
+          ctx.fillStyle = "#eab308";
+          ctx.fillRect(-3.5, -7, 7, 13);
+          ctx.fillStyle = "#16a34a";
+          ctx.fillRect(-2.5, -11, 5, 4);
+          ctx.restore();
+        }
+
+        // Particles
+        for (const pt of state.particles) {
+          ctx.globalAlpha = Math.max(0, pt.life * 2);
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(pt.x - 2, pt.y - 2, 4, 4);
+          ctx.globalAlpha = 1;
+        }
+
+        // Exhaust
+        for (const e of state.exhaust) {
+          ctx.globalAlpha = Math.max(0, e.life * 1.8);
+          ctx.fillStyle = "rgba(148, 163, 184, 0.7)";
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        // UAZ Hunter
+        const ux = getUazX();
+        const uy = roadY + 3 + state.suspBounce * 2.5;
+
+        ctx.save();
+
+        // Shadow
+        ctx.fillStyle = "rgba(0,0,0,0.25)";
+        ctx.beginPath();
+        ctx.ellipse(ux + 44, uy + 2, 48, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Main body (olive khaki)
+        ctx.fillStyle = "#4d7c0f";
+        ctx.strokeStyle = "#1a2e05";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(ux, uy - 36, 90, 22, 5);
+        else ctx.rect(ux, uy - 36, 90, 22);
+        ctx.fill();
+        ctx.stroke();
+
+        // Cabin
+        ctx.fillStyle = "#3f6212";
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(ux + 14, uy - 54, 54, 19, 4);
+        else ctx.rect(ux + 14, uy - 54, 54, 19);
+        ctx.fill();
+        ctx.stroke();
+
+        // Windows
+        ctx.fillStyle = "rgba(186, 230, 253, 0.78)";
+        ctx.fillRect(ux + 18, uy - 50, 20, 11);
+        ctx.fillRect(ux + 42, uy - 50, 20, 11);
+
+        // Heads (Maxim & Roma)
+        ctx.fillStyle = "#fde68a";
+        ctx.beginPath();
+        ctx.arc(ux + 28, uy - 42, 4.8, 0, Math.PI * 2);
+        ctx.arc(ux + 50, uy - 42, 4.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Бомжи на крыше (накапливаются)
+        if (state.onboardBums.length > 0) {
+          const maxShow = Math.min(3, state.onboardBums.length);
+          for (let i = 0; i < maxShow; i++) {
+            const bx = ux + 30 + i * 18;
+            const by = uy - 62 - (i % 2) * 4;
+            ctx.fillStyle = "#78716c";
+            ctx.fillRect(bx - 5, by - 3, 10, 9);
+            ctx.fillStyle = "#fde68a";
+            ctx.beginPath();
+            ctx.arc(bx, by - 7, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = "#a3e635";
+          ctx.font = "bold 9px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("×" + state.onboardBums.length, ux + 48, uy - 78);
+        }
+
+        // Bumper
+        ctx.fillStyle = "#27272a";
+        ctx.fillRect(ux + 88, uy - 28, 6, 10);
+        ctx.fillRect(ux - 4, uy - 28, 6, 10);
+
+        // Brake lights
+        if (state.brakeHeld) {
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(ux - 5, uy - 30, 6, 8);
+        }
+
+        // Headlights beam
+        if (tod.lampAlpha > 0.25) {
+          const beam = ctx.createLinearGradient(ux + 90, uy - 24, ux + 185, uy - 4);
+          beam.addColorStop(0, "rgba(254, 240, 138, 0.55)");
+          beam.addColorStop(1, "rgba(254, 240, 138, 0)");
+          ctx.fillStyle = beam;
+          ctx.beginPath();
+          ctx.moveTo(ux + 90, uy - 27);
+          ctx.lineTo(ux + 185, uy - 38);
+          ctx.lineTo(ux + 185, uy + 6);
+          ctx.lineTo(ux + 90, uy - 18);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Headlight glass
+        ctx.fillStyle = "#fef9c3";
+        ctx.fillRect(ux + 88, uy - 32, 5, 6);
+
+        // Wheels
+        const wheels = [ux + 20, ux + 70];
+        for (const wx of wheels) {
+          ctx.save();
+          ctx.translate(wx, uy - 12);
+          ctx.rotate(state.wheelAngle);
+          ctx.fillStyle = "#0f172a";
+          ctx.beginPath();
+          ctx.arc(0, 0, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(-9, 0);
+          ctx.lineTo(9, 0);
+          ctx.moveTo(0, -9);
+          ctx.lineTo(0, 9);
+          ctx.stroke();
+          // Hub
+          ctx.fillStyle = "#475569";
+          ctx.beginPath();
+          ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Label
+        ctx.fillStyle = "#ecfccb";
+        ctx.font = "bold 10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("УАЗ Хантер • Максим и Рома", ux + 45, uy - 60);
+
+        if (state.maximBubbleTimer > 0 && state.maximBubble) {
+          drawSpeechBubble(ux + 48, uy - 68, state.maximBubble, "rgba(22, 101, 52, 0.94)");
+        }
+        ctx.restore();
+      }
+
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+        lastTs = ts;
+
+        stepSimulation(dt);
+        drawScene();
+        requestAnimationFrame(loop);
+      }
+
+      startGameBtn.addEventListener("click", function () {
+        ensureAudio();
+        resetGame(true);
+      });
+
+      playAgainBtn.addEventListener("click", function () {
+        ensureAudio();
+        resetGame(true);
+      });
+
+      resetBtn.addEventListener("click", function () {
+        ensureAudio();
+        resetGame(true);
+      });
+
+      // Надёжные кнопки верхней панели (pointer + click)
+      function bindTap(el, fn) {
+        el.addEventListener("pointerdown", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          fn();
+        });
+        el.addEventListener("click", function (e) {
+          e.preventDefault();
+          fn();
+        });
+      }
+
+      bindTap(pauseBtn, function () {
+        if (state.ended || !state.running) return;
+        state.paused = !state.paused;
+        state.gasHeld = false;
+        state.brakeHeld = false;
+        gasBtn.classList.remove("active");
+        brakeBtn.classList.remove("active");
+        pauseBtn.textContent = state.paused ? "▶" : "⏸";
+        if (state.paused) {
+          setBanner("ПАУЗА — нажми ▶ чтобы продолжить", "slow", 99);
+        } else {
+          state.bannerTimer = 0;
+          state.bannerMsg = "";
+        }
+        updateOverlays();
+      });
+
+      bindTap(timeBtn, function () {
+        state.timeIndex = (state.timeIndex + 1) % TIMES_OF_DAY.length;
+        updateHud();
+      });
+
+      bindTap(shopBtn, function () {
+        if (state.ended) return;
+        state.pausedForShop = true;
+        state.gasHeld = false;
+        state.brakeHeld = false;
+        renderShop();
+        shopModal.classList.add("open");
+      });
+
+      bindTap(closeShopBtn, function () {
+        shopModal.classList.remove("open");
+        state.pausedForShop = false;
+        updateHud();
+      });
+
+      // Напакостить — pointerdown, чтобы можно было жать одновременно с газом
+      nastyBtn.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        ensureAudio();
+        throwBeerByRoma();
+      });
+      // Дублируем click на случай мыши
+      nastyBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        throwBeerByRoma();
+      });
+
+      function bindHoldButton(el, prop) {
+        el.addEventListener("pointerdown", function (e) {
+          e.preventDefault();
+          ensureAudio();
+          if (!state.running || state.ended || state.pausedForShop) return;
+          state[prop] = true;
+          el.classList.add("active");
+        });
+        const release = function () {
+          state[prop] = false;
+          el.classList.remove("active");
+        };
+        el.addEventListener("pointerup", release);
+        el.addEventListener("pointercancel", release);
+        el.addEventListener("pointerleave", release);
+      }
+
+      bindHoldButton(gasBtn, "gasHeld");
+      bindHoldButton(brakeBtn, "brakeHeld");
+
+      window.addEventListener("keydown", function (e) {
+        if (!state.running || state.ended || state.pausedForShop) return;
+        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D" || e.key === "w" || e.key === "W") {
+          state.gasHeld = true;
+          gasBtn.classList.add("active");
+        } else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A" || e.key === "s" || e.key === "S") {
+          state.brakeHeld = true;
+          brakeBtn.classList.add("active");
+        } else if (e.key === " " || e.key === "e" || e.key === "E") {
+          e.preventDefault();
+          throwBeerByRoma();
+        }
+      });
+
+      window.addEventListener("keyup", function (e) {
+        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D" || e.key === "w" || e.key === "W") {
+          state.gasHeld = false;
+          gasBtn.classList.remove("active");
+        } else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A" || e.key === "s" || e.key === "S") {
+          state.brakeHeld = false;
+          brakeBtn.classList.remove("active");
+        }
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+      updateHud();
+      requestAnimationFrame(loop);
+
+      // PWA: service worker — после первого визита игра работает офлайн
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./sw.js").then(function (reg) {
+            // обновить SW сразу при новой версии
+            if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
+          }).catch(function () {});
+        });
+        // Если уже офлайн при открытии — короткая подсказка
+        if (!navigator.onLine) {
+          setTimeout(function () {
+            if (typeof setBanner === "function") {
+              setBanner("Офлайн-режим: игра из кэша", "pickup", 2.5);
+            }
+          }, 800);
+        }
+        window.addEventListener("offline", function () {
+          if (typeof setBanner === "function") setBanner("Нет сети — играем офлайн", "slow", 2.0);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
