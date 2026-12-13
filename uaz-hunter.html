@@ -50,11 +50,29 @@
       justify-content: space-between;
       gap: 6px;
       padding: 8px 10px;
+      padding-top: max(10px, env(safe-area-inset-top, 0px));
       background: rgba(12, 15, 22, 0.97);
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
       z-index: 25;
       position: relative;
       pointer-events: auto;
+    }
+
+    /* На узком экране кнопки не перекрывают статус бар Safari */
+    @media (max-width: 500px) {
+      #topBar {
+        padding-top: max(12px, env(safe-area-inset-top, 0px));
+        gap: 4px;
+      }
+      .top-btn {
+        padding: 7px 10px !important;
+        min-height: 34px !important;
+        font-size: 12px !important;
+      }
+      .pill {
+        font-size: 11px;
+        padding: 4px 7px;
+      }
     }
 
     .hud-group {
@@ -235,14 +253,31 @@
       color: #ede9fe;
     }
 
+    #toolBar {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 6px 10px 0;
+      background: rgba(12, 15, 22, 0.98);
+      z-index: 20;
+      position: relative;
+      pointer-events: auto;
+    }
+
+    #toolBar .top-btn {
+      width: 100%;
+      min-width: 0;
+    }
+
     #controlsBar {
       flex: 0 0 auto;
       display: grid;
       grid-template-columns: 1fr 1.25fr 1fr;
       gap: 8px;
-      padding: 9px 10px 12px;
+      padding: 8px 10px 12px;
       background: rgba(12, 15, 22, 0.98);
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      border-top: none;
       z-index: 20;
       position: relative;
       pointer-events: auto;
@@ -461,12 +496,6 @@
         <div class="pill" id="distPill">Дист: 150 м</div>
         <div class="pill gold" id="coinsPill">40</div>
       </div>
-      <div class="hud-group">
-        <button class="top-btn" id="pauseBtn" type="button" title="Пауза">⏸</button>
-        <button class="top-btn" id="timeBtn" type="button">Закат</button>
-        <button class="top-btn shop" id="shopBtn" type="button">Магаз</button>
-        <button class="top-btn reset" id="resetBtn" type="button">Заново</button>
-      </div>
     </div>
 
     <div id="progressStrip">
@@ -484,6 +513,13 @@
     <div id="gameArea">
       <canvas id="gameCanvas"></canvas>
       <div id="statusOverlay"></div>
+    </div>
+
+    <div id="toolBar">
+      <button class="top-btn" id="pauseBtn" type="button" title="Пауза">⏸</button>
+      <button class="top-btn" id="timeBtn" type="button">Закат</button>
+      <button class="top-btn shop" id="shopBtn" type="button">Магаз</button>
+      <button class="top-btn reset" id="resetBtn" type="button">Заново</button>
     </div>
 
     <div id="controlsBar">
@@ -609,14 +645,90 @@
       const GOAL_DIST = 2400;
       const SHOT_DIST = 600;
 
-      const UPGRADES_DEF = [
-        { id: "engine", name: "Турбо-движок V8", desc: "Быстрее разгон и выше потолок скорости УАЗа.", baseCost: 25, maxLevel: 5 },
-        { id: "brakes", name: "Усиленные тормоза", desc: "Быстрее тормозит, чтобы вовремя подобрать Жору или Артёма.", baseCost: 20, maxLevel: 4 },
-        { id: "beerBox", name: "Ящик пива Ромы", desc: "Сильнее замедляет грязулек и сокращает КД броска.", baseCost: 30, maxLevel: 4 },
-        { id: "antiShot", name: "Анти-шот глушилка", desc: "Срезает максимальную скорость шота грязулек после 600 м.", baseCost: 35, maxLevel: 4 },
-        { id: "magnet", name: "Шашлычный магнит", desc: "+40% монет за дистанцию и подбор бомжей на шашлыки.", baseCost: 25, maxLevel: 5 },
-        { id: "subwoofer", name: "Сабвуфер и мигалка", desc: "Качает атмосферу и даёт +15 монет сразу при покупке.", baseCost: 20, maxLevel: 3 }
+      // Машины: дорого, заметный эффект
+      const CARS_DEF = [
+        {
+          id: "hunter",
+          name: "УАЗ Хантер",
+          desc: "Стандарт. Баланс скорости и управления.",
+          cost: 0,
+          color: "#4d7c0f",
+          cabin: "#3f6212",
+          maxBonus: 0,
+          accelBonus: 0,
+          coinBonus: 0
+        },
+        {
+          id: "niva",
+          name: "Нива 4x4",
+          desc: "Быстрый разгон, чуть ниже потолок скорости.",
+          cost: 180,
+          color: "#1d4ed8",
+          cabin: "#1e3a8a",
+          maxBonus: -10,
+          accelBonus: 28,
+          coinBonus: 0.1
+        },
+        {
+          id: "bukhanka",
+          name: "УАЗ Буханка",
+          desc: "Тяжёлая, больше монет за км, крепче держит удар бомжа.",
+          cost: 320,
+          color: "#a8a29e",
+          cabin: "#78716c",
+          maxBonus: -20,
+          accelBonus: -8,
+          coinBonus: 0.45,
+          slowResist: 20
+        },
+        {
+          id: "patriot",
+          name: "УАЗ Патриот",
+          desc: "Мощный потолок скорости и разгон. Для высоких уровней.",
+          cost: 520,
+          color: "#0f766e",
+          cabin: "#115e59",
+          maxBonus: 35,
+          accelBonus: 18,
+          coinBonus: 0.15
+        },
+        {
+          id: "gelik",
+          name: "Гелик «Светский»",
+          desc: "Дорого и быстро. Максимальный разгон и скорость.",
+          cost: 900,
+          color: "#111827",
+          cabin: "#1f2937",
+          maxBonus: 55,
+          accelBonus: 32,
+          coinBonus: 0.25
+        }
       ];
+
+      const UPGRADES_DEF = [
+        { id: "engine", name: "Турбо-движок V8", desc: "Быстрее разгон и выше потолок скорости.", baseCost: 40, maxLevel: 5 },
+        { id: "brakes", name: "Усиленные тормоза", desc: "Быстрее тормозит для подбора бомжей.", baseCost: 35, maxLevel: 4 },
+        { id: "beerBox", name: "Ящик пива Ромы", desc: "Сильнее замедляет грязулек, короче КД.", baseCost: 50, maxLevel: 4 },
+        { id: "antiShot", name: "Анти-шот глушилка", desc: "Режет скорость шота грязулек.", baseCost: 55, maxLevel: 4 },
+        { id: "magnet", name: "Шашлычный магнит", desc: "Больше монет за дистанцию и бомжей.", baseCost: 45, maxLevel: 5 },
+        { id: "subwoofer", name: "Сабвуфер и мигалка", desc: "+25 монет сразу при покупке уровня.", baseCost: 40, maxLevel: 3 }
+      ];
+
+      function getCar() {
+        return CARS_DEF.find((c) => c.id === state.car) || CARS_DEF[0];
+      }
+
+      function levelStats(lvl) {
+        const L = Math.max(1, lvl || 1);
+        return {
+          level: L,
+          girlsMul: 1 + (L - 1) * 0.09,
+          shotBonus: (L - 1) * 14,
+          bossTime: 16 + Math.min(12, L * 1.2),
+          bumInterval: Math.max(10, 18 - L * 0.6),
+          goal: GOAL_DIST
+        };
+      }
 
       // Audio
       let audioCtx = null;
@@ -666,7 +778,9 @@
             upgrades: state.upgrades,
             bestDist: state.bestDist || 0,
             wins: state.wins || 0,
-            level: state.level || 1
+            level: state.level || 1,
+            car: state.car || "hunter",
+            ownedCars: state.ownedCars || ["hunter"]
           }));
         } catch (e) {}
       }
@@ -737,6 +851,8 @@
         bestDist: 0,
         wins: 0,
         level: 1,
+        car: "hunter",
+        ownedCars: ["hunter"],
         coinsThisRun: 0,
         bossActive: false,
         bossTimer: 0,
@@ -756,6 +872,9 @@
           state.bestDist = s.bestDist || 0;
           state.wins = s.wins || 0;
           state.level = Math.max(1, s.level || 1);
+          state.car = s.car || "hunter";
+          state.ownedCars = Array.isArray(s.ownedCars) && s.ownedCars.length ? s.ownedCars : ["hunter"];
+          if (state.ownedCars.indexOf("hunter") < 0) state.ownedCars.push("hunter");
         }
       })();
 
@@ -787,6 +906,71 @@
       function renderShop() {
         shopCoinsPill.textContent = Math.floor(state.coins);
         shopList.innerHTML = "";
+
+        const lvlInfo = levelStats(state.level);
+        const head = document.createElement("div");
+        head.style.cssText = "font-size:12px;color:#94a3b8;margin-bottom:10px;line-height:1.4;";
+        head.innerHTML =
+          "<b style='color:#e2e8f0'>Уровень " + lvlInfo.level + "</b> · грязульки +" +
+          Math.round((lvlInfo.girlsMul - 1) * 100) + "% скорости · цель " + lvlInfo.goal + " м";
+        shopList.appendChild(head);
+
+        const carTitle = document.createElement("div");
+        carTitle.style.cssText = "font-size:13px;font-weight:800;margin:8px 0 6px;color:#fde047;";
+        carTitle.textContent = "Машины";
+        shopList.appendChild(carTitle);
+
+        for (const car of CARS_DEF) {
+          const owned = state.ownedCars.indexOf(car.id) >= 0;
+          const active = state.car === car.id;
+          const row = document.createElement("div");
+          row.className = "shop-item";
+          const info = document.createElement("div");
+          info.className = "shop-info";
+          info.innerHTML =
+            "<h4>" + car.name +
+            (active ? " <span style='color:#86efac;font-size:11px;'>✓ выбрана</span>" : "") +
+            "</h4><p>" + car.desc + (car.cost ? " · цена " + car.cost : " · старт") + "</p>";
+          const btn = document.createElement("button");
+          btn.className = "buy-btn";
+          btn.type = "button";
+          if (active) {
+            btn.textContent = "В ИГРЕ";
+            btn.disabled = true;
+          } else if (owned) {
+            btn.textContent = "ВЫБРАТЬ";
+            btn.addEventListener("click", function () {
+              state.car = car.id;
+              setBanner("За рулём: " + car.name, "pickup", 1.8);
+              sfxCoin();
+              saveProgress();
+              renderShop();
+            });
+          } else {
+            btn.textContent = car.cost;
+            btn.disabled = Math.floor(state.coins) < car.cost;
+            btn.addEventListener("click", function () {
+              if (Math.floor(state.coins) < car.cost) return;
+              state.coins -= car.cost;
+              if (state.ownedCars.indexOf(car.id) < 0) state.ownedCars.push(car.id);
+              state.car = car.id;
+              setBanner("Куплено: " + car.name, "pickup", 2.0);
+              sfxPickup();
+              saveProgress();
+              updateHud();
+              renderShop();
+            });
+          }
+          row.appendChild(info);
+          row.appendChild(btn);
+          shopList.appendChild(row);
+        }
+
+        const upTitle = document.createElement("div");
+        upTitle.style.cssText = "font-size:13px;font-weight:800;margin:12px 0 6px;color:#93c5fd;";
+        upTitle.textContent = "Прокачка";
+        shopList.appendChild(upTitle);
+
         for (const def of UPGRADES_DEF) {
           const lvl = state.upgrades[def.id] || 0;
           const isMax = lvl >= def.maxLevel;
@@ -816,8 +1000,8 @@
               state.coins -= cost;
               state.upgrades[def.id] = lvl + 1;
               if (def.id === "subwoofer") {
-                state.coins += 15;
-                setBanner("Сабвуфер качает! +15 монет", "pickup", 2.0);
+                state.coins += 25;
+                setBanner("Сабвуфер качает! +25 монет", "pickup", 2.0);
                 sfxPickup();
               } else {
                 setBanner("Прокачано: " + def.name, "pickup", 1.8);
@@ -871,7 +1055,7 @@
         state.maximBubble = MAXIM_NORMAL[0];
         state.maximBubbleTimer = 2.0;
 
-        state.bumSpawnTimer = 16 + Math.random() * 8;
+        state.bumSpawnTimer = levelStats(state.level).bumInterval + Math.random() * 6;
         state.bum = null;
         state.onboardBums = [];
         state.bottles = [];
@@ -1075,9 +1259,12 @@
 
       function getEffectiveUazSpeed() {
         let s = state.uazSpeed;
-        if (state.slowTimer > 0) s = Math.max(0, s - 50);
+        if (state.slowTimer > 0) {
+          const penalty = Math.max(25, 50 - (getCar().slowResist || 0));
+          s = Math.max(0, s - penalty);
+        }
         if (state.boostTimer > 0) s += 25;
-        if (state.slideTimer > 0) s = Math.max(0, s - 8); // скольжение чуть режет
+        if (state.slideTimer > 0) s = Math.max(0, s - 8);
         return Math.max(0, s);
       }
 
@@ -1107,7 +1294,7 @@
         if (!state.bossSpawnedThisRun && state.distance >= GOAL_DIST * 0.45 && state.shotTimer <= 0) {
           state.bossSpawnedThisRun = true;
           state.bossActive = true;
-          state.bossTimer = 18 + Math.min(8, (state.level || 1) * 1.5);
+          state.bossTimer = levelStats(state.level).bossTime;
           state.girlsMode = "sprint";
           state.girlsModeTimer = state.bossTimer;
           state.girlsBubble = BOSS_PHRASES[Math.floor(Math.random() * BOSS_PHRASES.length)];
@@ -1119,8 +1306,9 @@
         }
         // slideTimer обновляется ниже в блоке луж
 
-        const maxUazSpeed = 165 + state.upgrades.engine * 18;
-        const accelRate = 62 + state.upgrades.engine * 10;
+        const car = getCar();
+        const maxUazSpeed = 165 + state.upgrades.engine * 18 + (car.maxBonus || 0);
+        const accelRate = 62 + state.upgrades.engine * 10 + (car.accelBonus || 0);
         const brakeRate = 95 + state.upgrades.brakes * 24;
 
         if (state.gasHeld) {
@@ -1174,8 +1362,8 @@
           if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
         }
 
-        const lvl = Math.max(1, state.level || 1);
-        const lvlMul = 1 + (lvl - 1) * 0.12; // +12% к скорости за уровень
+        const ls = levelStats(state.level);
+        const lvlMul = ls.girlsMul;
 
         state.girlsModeTimer -= dt;
         if (state.girlsModeTimer <= 0) {
@@ -1183,24 +1371,24 @@
           if (state.shotTimer > 0 || state.bossActive) {
             state.girlsMode = "sprint";
             state.girlsModeTimer = 1.8;
-          } else if (r < 0.16) {
+          } else if (r < Math.max(0.08, 0.18 - (ls.level - 1) * 0.01)) {
             state.girlsMode = "rest";
-            state.girlsModeTimer = 1.0 + Math.random() * 0.8;
-            state.girlsTargetSpeed = (20 + Math.random() * 14) * lvlMul;
-          } else if (r < 0.55) {
+            state.girlsModeTimer = Math.max(0.7, 1.1 - (ls.level - 1) * 0.04) + Math.random() * 0.7;
+            state.girlsTargetSpeed = (18 + Math.random() * 12) * lvlMul;
+          } else if (r < 0.55 + Math.min(0.15, (ls.level - 1) * 0.02)) {
             state.girlsMode = "sprint";
-            state.girlsModeTimer = 1.8 + Math.random() * 1.6;
-            state.girlsTargetSpeed = (108 + Math.random() * 38) * lvlMul;
+            state.girlsModeTimer = 1.7 + Math.random() * 1.5;
+            state.girlsTargetSpeed = (105 + Math.random() * 36) * lvlMul;
           } else {
             state.girlsMode = "run";
-            state.girlsModeTimer = 1.8 + Math.random() * 1.8;
-            state.girlsTargetSpeed = (70 + Math.random() * 30) * lvlMul;
+            state.girlsModeTimer = 1.7 + Math.random() * 1.7;
+            state.girlsTargetSpeed = (68 + Math.random() * 28) * lvlMul;
           }
         }
 
         if (state.shotTimer > 0 || state.bossActive) {
-          const baseShot = state.bossActive ? 340 : 310;
-          const shotCap = Math.max(200, (baseShot + (lvl - 1) * 18) - state.upgrades.antiShot * 30);
+          const baseShot = state.bossActive ? 335 : 300;
+          const shotCap = Math.max(195, baseShot + ls.shotBonus - state.upgrades.antiShot * 30);
           state.girlsTargetSpeed = shotCap;
           state.girlsSpeed += (state.girlsTargetSpeed - state.girlsSpeed) * Math.min(1, dt * 2.8);
         } else {
@@ -1216,7 +1404,7 @@
         state.distance = Math.max(0, Math.min(GOAL_DIST + 80, state.distance));
 
         if (currentUazSpeed > 10) {
-          const magnetMul = 1 + state.upgrades.magnet * 0.4;
+          const magnetMul = 1 + state.upgrades.magnet * 0.4 + (getCar().coinBonus || 0);
           state.coinAcc += (currentUazSpeed / 125) * magnetMul * dt * 6.5;
           if (state.coinAcc >= 1) {
             const add = Math.floor(state.coinAcc);
@@ -1257,7 +1445,7 @@
               setBanner("Впереди на дороге бомж! Приготовься", "slow", 2.8);
             }
             if (state.bumSpawnTimer <= 0) {
-              state.bumSpawnTimer = 14 + Math.random() * 10;
+              state.bumSpawnTimer = levelStats(state.level).bumInterval + Math.random() * 8;
               const bumName = BUM_NAMES[Math.floor(Math.random() * BUM_NAMES.length)];
               state.bum = {
                 name: bumName,
@@ -1747,9 +1935,10 @@
         ctx.ellipse(ux + 44, uy + 2, 48, 7, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Main body (olive khaki)
-        ctx.fillStyle = "#4d7c0f";
-        ctx.strokeStyle = "#1a2e05";
+        // Main body (цвет текущей машины)
+        const carDraw = getCar();
+        ctx.fillStyle = carDraw.color || "#4d7c0f";
+        ctx.strokeStyle = "#0f172a";
         ctx.lineWidth = 2;
         ctx.beginPath();
         if (ctx.roundRect) ctx.roundRect(ux, uy - 36, 90, 22, 5);
@@ -1758,7 +1947,7 @@
         ctx.stroke();
 
         // Cabin
-        ctx.fillStyle = "#3f6212";
+        ctx.fillStyle = carDraw.cabin || "#3f6212";
         ctx.beginPath();
         if (ctx.roundRect) ctx.roundRect(ux + 14, uy - 54, 54, 19, 4);
         else ctx.rect(ux + 14, uy - 54, 54, 19);
@@ -1856,7 +2045,7 @@
         ctx.fillStyle = "#ecfccb";
         ctx.font = "bold 10px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("УАЗ Хантер • Максим и Рома", ux + 45, uy - 60);
+        ctx.fillText((getCar().name || "УАЗ") + " • Максим и Рома", ux + 45, uy - 60);
 
         if (state.maximBubbleTimer > 0 && state.maximBubble) {
           drawSpeechBubble(ux + 48, uy - 68, state.maximBubble, "rgba(22, 101, 52, 0.94)");
@@ -1889,17 +2078,19 @@
         resetGame(true);
       });
 
-      // Надёжные кнопки верхней панели (pointer + click)
+      // Одно нажатие = один вызов (без двойного срабатывания pointerdown+click)
       function bindTap(el, fn) {
-        el.addEventListener("pointerdown", function (e) {
+        let last = 0;
+        function once(e) {
           e.preventDefault();
           e.stopPropagation();
+          const now = Date.now();
+          if (now - last < 350) return;
+          last = now;
           fn();
-        });
-        el.addEventListener("click", function (e) {
-          e.preventDefault();
-          fn();
-        });
+        }
+        el.addEventListener("pointerup", once);
+        el.addEventListener("click", once);
       }
 
       bindTap(pauseBtn, function () {
